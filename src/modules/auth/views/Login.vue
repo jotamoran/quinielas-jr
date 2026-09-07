@@ -1,0 +1,45 @@
+<script setup>
+import { ref } from 'vue';
+import { useRouter } from 'vue-router';
+import { iniciarSesion } from '../services/authService';
+
+const email = ref('');
+const password = ref('');
+const error = ref('');
+const cargando = ref(false);
+const router = useRouter();
+
+async function onSubmit() {
+  error.value = '';
+  cargando.value = true;
+  try {
+    await iniciarSesion({ email: email.value, password: password.value });
+    router.push({ name: 'mis-quinielas' });
+  } catch (e) {
+    error.value = e.message;
+  } finally {
+    cargando.value = false;
+  }
+}
+</script>
+
+<template>
+  <div class="min-h-screen flex items-center justify-center bg-quiniela-grisClaro">
+    <form @submit.prevent="onSubmit" class="bg-white p-8 rounded-lg shadow-md w-full max-w-sm space-y-4">
+      <h1 class="text-2xl font-bold text-quiniela-verdeOscuro text-center">Quinielas JR</h1>
+      <input v-model="email" type="email" placeholder="Correo" required
+        class="w-full border rounded px-3 py-2" />
+      <input v-model="password" type="password" placeholder="Contraseña" required
+        class="w-full border rounded px-3 py-2" />
+      <p v-if="error" class="text-quiniela-error text-sm">{{ error }}</p>
+      <button type="submit" :disabled="cargando"
+        class="w-full bg-quiniela-dorado hover:bg-quiniela-doradoOscuro text-quiniela-grisTexto font-semibold py-2 rounded">
+        {{ cargando ? 'Entrando...' : 'Iniciar sesión' }}
+      </button>
+      <div class="text-center text-sm space-x-2">
+        <router-link :to="{ name: 'registro' }" class="text-quiniela-verde">Crear cuenta</router-link>
+        <router-link :to="{ name: 'recuperar-password' }" class="text-quiniela-verde">Olvidé mi contraseña</router-link>
+      </div>
+    </form>
+  </div>
+</template>
