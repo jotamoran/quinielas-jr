@@ -144,3 +144,5 @@ juntar_codigo.py
 !.env.example
 B:/
 
+# Vercel CLI local project link
+.vercel/
